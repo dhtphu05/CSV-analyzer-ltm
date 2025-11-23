@@ -109,6 +109,51 @@ public class AnalysisJobDAO {
         }
     }
 
+    public int countActiveJobsByUser(int userId) {
+        String sql = "SELECT COUNT(*) FROM analysis_jobs WHERE user_id = ? AND status IN ('DOWNLOADING','PROCESSING')";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public List<AnalysisJob> getPendingJobsByUser(int userId) {
+        List<AnalysisJob> pending = new ArrayList<>();
+        String sql = "SELECT * FROM analysis_jobs WHERE user_id = ? AND status = 'PENDING' ORDER BY created_at ASC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    pending.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return pending;
+    }
+
+    public void updateStatus(int jobId, String status) {
+        String sql = "UPDATE analysis_jobs SET status = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status);
+            ps.setInt(2, jobId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     private AnalysisJob mapRow(ResultSet rs) throws SQLException {
         AnalysisJob job = new AnalysisJob();
         job.setId(rs.getInt("id"));

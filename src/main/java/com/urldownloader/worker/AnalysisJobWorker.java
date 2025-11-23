@@ -63,6 +63,7 @@ public class AnalysisJobWorker implements Runnable {
             jobDAO.updateStatusAndProgress(jobId, "FAILED", 0);
             markIdle();
         } finally {
+            PendingJobPromoter.promotePendingJobs(job.getUserId());
             if (csvFile != null && csvFile.exists()) {
                 csvFile.delete();
             }

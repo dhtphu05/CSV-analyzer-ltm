@@ -3,7 +3,6 @@ package com.urldownloader.controller;
 import com.urldownloader.model.bean.AnalysisJob;
 import com.urldownloader.model.bean.User;
 import com.urldownloader.model.bo.AnalysisJobBO;
-import com.urldownloader.worker.JobQueue;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -35,10 +34,7 @@ public class AnalysisJobCreateServlet extends HttpServlet {
             return;
         }
         String url = request.getParameter("url");
-            AnalysisJob job = jobBO.createJob(user.getId(), url);
-            if (job != null) {
-                JobQueue.push(job);
-            }
+        jobBO.createJobWithLimit(user.getId(), url);
         response.sendRedirect(request.getContextPath() + "/my-jobs");
     }
 
