@@ -7,19 +7,28 @@ import jakarta.servlet.annotation.WebListener;
 @WebListener
 public class AppContextListener implements ServletContextListener {
 
-    private Thread workerThread;
+    private static final int WORKER_COUNT = 6;
+    private Thread[] workerThreads;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        workerThread = new Thread(new AnalysisJobWorker(), "analysis-job-worker");
-        workerThread.setDaemon(true);
-        workerThread.start();
+        workerThreads = new Thread[WORKER_COUNT];
+        for (int i = 0; i < WORKER_COUNT; i++) {
+            Thread worker = new Thread(new AnalysisJobWorker(), "analysis-job-worker-" + i);
+            worker.setDaemon(true);
+            worker.start();
+            workerThreads[i] = worker;
+        }
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        if (workerThread != null) {
-            workerThread.interrupt();
+        if (workerThreads != null) {
+            for (Thread worker : workerThreads) {
+                if (worker != null && worker.isAlive()) {
+                    worker.interrupt();
+                }
+            }
         }
     }
 }
